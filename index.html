@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cool Foods</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0d0d0d;
+    color: #f0ece4;
+    min-height: 100vh;
+  }
+  .hero {
+    padding: 80px 40px 60px;
+    text-align: center;
+    border-bottom: 0.5px solid #2a2a2a;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(210,140,60,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: #c8922a;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 0.95;
+    color: #f5ede0;
+    margin-bottom: 24px;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: #c8922a;
+  }
+  .hero-sub {
+    font-size: 15px;
+    font-weight: 300;
+    color: #888;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+  .nav-dots {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 28px 40px;
+    border-bottom: 0.5px solid #1e1e1e;
+  }
+  .nav-dot {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: #555;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+    text-decoration: none;
+  }
+  .nav-dot:hover { color: #c8922a; }
+  .food-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 600px;
+  }
+  .food-card {
+    position: relative;
+    padding: 64px 48px;
+    border-right: 0.5px solid #1e1e1e;
+    border-bottom: 0.5px solid #1e1e1e;
+    overflow: hidden;
+    cursor: default;
+    transition: background 0.4s;
+  }
+  .food-card:nth-child(even) { border-right: none; }
+  .food-card:hover { background: #111; }
+  .food-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .food-card.salmon::after { background: #e07060; }
+  .food-card.steak::after { background: #9b4a2a; }
+  .food-card.pizza::after { background: #d4822a; }
+  .food-card.cereal::after { background: #c5a840; }
+  .food-card:hover::after { transform: scaleX(1); }
+  .card-emoji {
+    font-size: 52px;
+    margin-bottom: 24px;
+    display: block;
+    filter: saturate(1.2);
+  }
+  .card-num {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: #333;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  .salmon .card-title { color: #f0907e; }
+  .steak .card-title { color: #c46a44; }
+  .pizza .card-title { color: #e89c50; }
+  .cereal .card-title { color: #d4b84a; }
+  .card-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: #666;
+    line-height: 1.75;
+    margin-bottom: 28px;
+    max-width: 280px;
+  }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+  .salmon .tag { background: rgba(224,112,96,0.12); color: #e07060; }
+  .steak .tag { background: rgba(155,74,42,0.15); color: #c46a44; }
+  .pizza .tag { background: rgba(212,130,42,0.12); color: #e89c50; }
+  .cereal .tag { background: rgba(197,168,64,0.12); color: #d4b84a; }
+  .card-rating {
+    position: absolute;
+    top: 32px; right: 32px;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: #333;
+  }
+  .card-rating span {
+    font-size: 22px;
+    font-weight: 700;
+    color: #444;
+  }
+  .fact-strip {
+    padding: 56px 40px;
+    border-bottom: 0.5px solid #1e1e1e;
+  }
+  .fact-strip-label {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: #333;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+  .facts-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: #1e1e1e;
+  }
+  .fact-cell {
+    background: #0d0d0d;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .fact-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .fact-unit {
+    font-size: 13px;
+    color: #555;
+    font-weight: 300;
+  }
+  .fact-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #333;
+    margin-top: 10px;
+  }
+  .closing {
+    padding: 80px 40px;
+    text-align: center;
+  }
+  .closing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    font-style: italic;
+    color: #555;
+    margin-bottom: 16px;
+  }
+  .closing-mark {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #2a2a2a;
+  }
+  @media (max-width: 580px) {
+    .food-grid { grid-template-columns: 1fr; }
+    .food-card { border-right: none; }
+    .facts-row { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 60px 24px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <p class="hero-label">A Culinary Dispatch</p>
+  <h1 class="hero-title">Cool<br><em>Foods.</em></h1>
+  <p class="hero-sub">Four dishes. Infinite cravings. A celebration of the meals that define us.</p>
+</div>
+
+<nav class="nav-dots">
+  <a class="nav-dot" href="#salmon">Salmon</a>
+  <a class="nav-dot" href="#steak">Steak</a>
+  <a class="nav-dot" href="#pizza">Pizza</a>
+  <a class="nav-dot" href="#cereal">Cereal</a>
+</nav>
+
+<section class="food-grid">
+
+  <div class="food-card salmon" id="salmon">
+    <p class="card-num">01 &mdash; The Sea</p>
+    <div class="card-rating"><span>9.4</span>/10</div>
+    <span class="card-emoji">🐟</span>
+    <h2 class="card-title">Salmon</h2>
+    <p class="card-desc">Silky, rich, and impossibly versatile. Whether seared to a golden crust, draped raw over sushi rice, or cold-smoked into ribbons of pure flavor — salmon earns its crown every single time.</p>
+    <div class="card-tags">
+      <span class="tag">Omega-3 rich</span>
+      <span class="tag">Sashimi</span>
+      <span class="tag">Pan-seared</span>
+      <span class="tag">Cedar plank</span>
+    </div>
+  </div>
+
+  <div class="food-card steak" id="steak">
+    <p class="card-num">02 &mdash; The Land</p>
+    <div class="card-rating"><span>9.8</span>/10</div>
+    <span class="card-emoji">🥩</span>
+    <h2 class="card-title">Steak</h2>
+    <p class="card-desc">Primal. Bold. A study in contrast — charred dark on the outside, blushing pink within. The sizzle in the pan, the resting butter pooling gold, the knife cutting clean. Nothing compares.</p>
+    <div class="card-tags">
+      <span class="tag">Ribeye</span>
+      <span class="tag">Medium-rare</span>
+      <span class="tag">Dry-aged</span>
+      <span class="tag">Wagyu</span>
+    </div>
+  </div>
+
+  <div class="food-card pizza" id="pizza">
+    <p class="card-num">03 &mdash; The Classic</p>
+    <div class="card-rating"><span>9.6</span>/10</div>
+    <span class="card-emoji">🍕</span>
+    <h2 class="card-title">Pizza</h2>
+    <p class="card-desc">The great equalizer. Leopard-spotted Neapolitan crust, stretchy mozzarella, bright San Marzano red. Or a New York slice folded in half on the sidewalk at midnight. Either way: perfection.</p>
+    <div class="card-tags">
+      <span class="tag">Neapolitan</span>
+      <span class="tag">Wood-fired</span>
+      <span class="tag">NY slice</span>
+      <span class="tag">Sourdough crust</span>
+    </div>
+  </div>
+
+  <div class="food-card cereal" id="cereal">
+    <p class="card-num">04 &mdash; The Icon</p>
+    <div class="card-rating"><span>8.7</span>/10</div>
+    <span class="card-emoji">🥣</span>
+    <h2 class="card-title">Cereal</h2>
+    <p class="card-desc">Underrated genius. The slow soak. The way the milk turns faintly sweet. Morning ritual, midnight snack, comfort food in its purest form. Cap'n Crunch or Corn Flakes — you know which you are.</p>
+    <div class="card-tags">
+      <span class="tag">Cold milk</span>
+      <span class="tag">Midnight snack</span>
+      <span class="tag">Cap'n Crunch</span>
+      <span class="tag">Pure nostalgia</span>
+    </div>
+  </div>
+
+</section>
+
+<section class="fact-strip">
+  <p class="fact-strip-label">By the numbers</p>
+  <div class="facts-row">
+    <div class="fact-cell">
+      <div class="fact-num" style="color:#f0907e">5B</div>
+      <div class="fact-unit">salmon eaten per year globally</div>
+      <div class="fact-label">Salmon</div>
+    </div>
+    <div class="fact-cell">
+      <div class="fact-num" style="color:#c46a44">700°</div>
+      <div class="fact-unit">F — ideal cast iron temp</div>
+      <div class="fact-label">Steak</div>
+    </div>
+    <div class="fact-cell">
+      <div class="fact-num" style="color:#e89c50">5B</div>
+      <div class="fact-unit">pizzas sold in the US yearly</div>
+      <div class="fact-label">Pizza</div>
+    </div>
+    <div class="fact-cell">
+      <div class="fact-num" style="color:#d4b84a">2.7B</div>
+      <div class="fact-unit">bowls poured each year</div>
+      <div class="fact-label">Cereal</div>
+    </div>
+  </div>
+</section>
+
+<footer class="closing">
+  <p class="closing-title">"Life is short. Eat the good stuff."</p>
+  <p class="closing-mark">Cool Foods &mdash; Est. 2026</p>
+</footer>
+
+</body>
+</html>
